@@ -69,7 +69,7 @@ class NintendoAuth:
             "client_id": self._client_id,
             "redirect_uri": self._redirect_url,
             "response_type": "session_token_code",
-            "scope": "+".join(self._scopes),
+            "scope": " ".join(self._scopes),
             "session_token_code_challenge": calc_hash(verifier),
             "session_token_code_challenge_method": "S256",
             "state": gen_rand(),
