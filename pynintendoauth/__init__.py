@@ -19,6 +19,7 @@ from .const import (
 
 from .exceptions import (
     HttpException,
+    InvalidAccessTokenException,
     InvalidOAuthConfigurationException,
     InvalidSessionTokenException,
 )
@@ -171,11 +172,38 @@ class NintendoAuth:
         headers: dict,
         body: dict | None = None,
     ) -> aiohttp.ClientResponse:
-        """Send a authenticated request to a given URL."""
-        if self.access_token_expired:
-            await self._perform_refresh()
+        """Send a authenticated request to a given URL.
+
+        The access token is refreshed proactively when the local expiry check
+        says it is due. If a request is still rejected with a 401 (for example
+        an out-of-band token invalidation, an optimistic ``expires_in`` or clock
+        skew), the token is refreshed and the request retried exactly once. A
+        401 that survives the retry raises ``InvalidAccessTokenException``.
+        """
         if method not in aiohttp.ClientRequest.ALL_METHODS:
             raise ValueError("Invalid request method.")
+        if self.access_token_expired:
+            await self._perform_refresh()
+        response = await self._send(method, url, headers, body)
+        if response.status == 401:
+            await response.read()
+            await self._perform_refresh()
+            response = await self._send(method, url, headers, body)
+            if response.status == 401:
+                await response.read()
+                raise InvalidAccessTokenException(
+                    401, "access token rejected after refresh", "invalid_token"
+                )
+        return response
+
+    async def _send(
+        self,
+        method: str,
+        url: str,
+        headers: dict,
+        body: dict | None = None,
+    ) -> aiohttp.ClientResponse:
+        """Send a single request with the current access token."""
         return await self.client_session.request(
             method=method,
             url=url,

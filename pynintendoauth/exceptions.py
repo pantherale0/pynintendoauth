@@ -25,3 +25,7 @@ class InvalidSessionTokenException(HttpException):
 
 class InvalidOAuthConfigurationException(HttpException):
     """The OAuth scopes are invalid."""
+
+
+class InvalidAccessTokenException(HttpException):
+    """Access token rejected (invalid_token) even after a refresh."""
