@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 import aiohttp
 
 from .const import (
+    ACCESS_TOKEN_EXPIRY_BUFFER_MINUTES,
     AUTHORIZE_URL,
     TOKEN_URL,
     GRANT_TYPE,
@@ -208,7 +209,9 @@ class NintendoAuth:
     @property
     def access_token_expired(self) -> bool:
         """Check if the access token has expired."""
-        return self._at_expiry < (datetime.now() + timedelta(minutes=1))
+        return self._at_expiry < (
+            datetime.now() + timedelta(minutes=ACCESS_TOKEN_EXPIRY_BUFFER_MINUTES)
+        )
 
     def _read_tokens(self, tokens: dict):
         """Reads tokens into self."""
