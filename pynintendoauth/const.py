@@ -8,6 +8,10 @@ TOKEN_URL = "https://accounts.nintendo.com/connect/1.0.0/api/token"
 ACCOUNT_API_BASE = "https://api.accounts.nintendo.com/2.0.0"
 MY_ACCOUNT_ENDPOINT = f"{ACCOUNT_API_BASE}/users/me"
 
+# How long before the access token's actual expiry we treat it as expired and
+# proactively refresh it, to avoid using a token that expires mid-request.
+ACCESS_TOKEN_EXPIRY_BUFFER_MINUTES = 5
+
 DEFAULT_SCOPES = [
     "openid",
     "user"
